@@ -8,13 +8,20 @@ influxdb:
   token: !secret influxdb_token
   organization: !secret influxdb_org
   bucket: !secret influxdb_bucket
+  # Keep measurements easy to address in Grafana: each entity has its own
+  # measurement, and numeric sensor states are stored in the `value` field.
+  measurement_attr: entity_id
   include:
-    entity_globs:
-      # Entity IDs are created by the integration. Match its documented domain
-      # and device-name slug; confirm IDs in Developer Tools after setup.
-      - "sensor.xiaomi_smart_air_purifier_4_compact_*"
-      - "fan.xiaomi_smart_air_purifier_4_compact*"
-      - "select.xiaomi_smart_air_purifier_4_compact_*"
-      - "switch.xiaomi_smart_air_purifier_4_compact_*"
-      - "number.xiaomi_smart_air_purifier_4_compact_*"
-      - "button.xiaomi_smart_air_purifier_4_compact_*"
+    entities:
+      - fan.my_room_cleantaminator
+      - number.my_room_cleantaminator_favorite_level
+      - select.my_room_cleantaminator_mode
+      - select.my_room_cleantaminator_screen_brightness
+      - sensor.my_room_cleantaminator_fault
+      - sensor.my_room_cleantaminator_filter_life
+      - sensor.my_room_cleantaminator_filter_time_left
+      - sensor.my_room_cleantaminator_filter_used_time
+      - sensor.my_room_cleantaminator_motor_speed
+      - sensor.my_room_cleantaminator_pm2_5
+      - switch.my_room_cleantaminator_button_beep
+      - switch.my_room_cleantaminator_child_lock

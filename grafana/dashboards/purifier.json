@@ -1,26 +1,775 @@
 {
   "id": null,
   "uid": "cleantaminator-purifier",
-  "title": "CleanTaminator · Purifier telemetry",
-  "tags": ["cleantaminator", "purifier"],
+  "title": "CleanTaminator",
+  "tags": [
+    "cleantaminator",
+    "purifier"
+  ],
   "timezone": "browser",
   "schemaVersion": 39,
   "version": 1,
   "refresh": "1m",
-  "time": {"from": "now-24h", "to": "now"},
-  "templating": {"list": [
-    {"name":"pm_entity","type":"textbox","label":"PM2.5 entity ID","query":"sensor.xiaomi_smart_air_purifier_4_compact_pm2_5","current":{"text":"sensor.xiaomi_smart_air_purifier_4_compact_pm2_5","value":"sensor.xiaomi_smart_air_purifier_4_compact_pm2_5"}},
-    {"name":"rpm_entity","type":"textbox","label":"RPM entity ID","query":"sensor.xiaomi_smart_air_purifier_4_compact_motor_speed","current":{"text":"sensor.xiaomi_smart_air_purifier_4_compact_motor_speed","value":"sensor.xiaomi_smart_air_purifier_4_compact_motor_speed"}},
-    {"name":"life_entity","type":"textbox","label":"Filter life entity ID","query":"sensor.xiaomi_smart_air_purifier_4_compact_filter_life","current":{"text":"sensor.xiaomi_smart_air_purifier_4_compact_filter_life","value":"sensor.xiaomi_smart_air_purifier_4_compact_filter_life"}},
-    {"name":"hours_entity","type":"textbox","label":"Filter hours entity ID","query":"sensor.xiaomi_smart_air_purifier_4_compact_filter_used_time","current":{"text":"sensor.xiaomi_smart_air_purifier_4_compact_filter_used_time","value":"sensor.xiaomi_smart_air_purifier_4_compact_filter_used_time"}}
-  ]},
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
   "panels": [
-    {"id":1,"type":"timeseries","title":"PM2.5 · selected range","gridPos":{"x":0,"y":0,"w":24,"h":8},"datasource":{"type":"influxdb","uid":"cleantaminator-influx"},"targets":[{"refId":"A","query":"from(bucket: \"${INFLUXDB_BUCKET}\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"state\" and r.entity_id == \"${pm_entity}\" and r._field == \"value\") |> filter(fn: (r) => r._value != \"unknown\" and r._value != \"unavailable\") |> toFloat()"}]},
-    {"id":2,"type":"timeseries","title":"Daily PM2.5 average","gridPos":{"x":0,"y":8,"w":12,"h":8},"datasource":{"type":"influxdb","uid":"cleantaminator-influx"},"targets":[{"refId":"A","query":"from(bucket: \"${INFLUXDB_BUCKET}\") |> range(start: -30d) |> filter(fn: (r) => r._measurement == \"state\" and r.entity_id == \"${pm_entity}\" and r._field == \"value\") |> filter(fn: (r) => r._value != \"unknown\" and r._value != \"unavailable\") |> toFloat() |> aggregateWindow(every: 1d, fn: mean, createEmpty: false)"}]},
-    {"id":3,"type":"stat","title":"PM2.5 minimum / maximum · range","gridPos":{"x":12,"y":8,"w":12,"h":8},"datasource":{"type":"influxdb","uid":"cleantaminator-influx"},"targets":[{"refId":"A","query":"from(bucket: \"${INFLUXDB_BUCKET}\") |> range(start: v.timeRangeStart) |> filter(fn: (r) => r._measurement == \"state\" and r.entity_id == \"${pm_entity}\" and r._field == \"value\") |> filter(fn: (r) => r._value != \"unknown\" and r._value != \"unavailable\") |> toFloat() |> aggregateWindow(every: v.windowPeriod, fn: min, createEmpty: false)"},{"refId":"B","query":"from(bucket: \"${INFLUXDB_BUCKET}\") |> range(start: v.timeRangeStart) |> filter(fn: (r) => r._measurement == \"state\" and r.entity_id == \"${pm_entity}\" and r._field == \"value\") |> filter(fn: (r) => r._value != \"unknown\" and r._value != \"unavailable\") |> toFloat() |> aggregateWindow(every: v.windowPeriod, fn: max, createEmpty: false)"}]},
-    {"id":4,"type":"timeseries","title":"Time in PM2.5 ranges · approximate sampled duration","description":"State-change samples are held forward until the next state change. Range classification is approximated using 1-minute windows.","gridPos":{"x":0,"y":16,"w":12,"h":8},"datasource":{"type":"influxdb","uid":"cleantaminator-influx"},"targets":[{"refId":"A","query":"from(bucket: \"${INFLUXDB_BUCKET}\") |> range(start: v.timeRangeStart) |> filter(fn: (r) => r._measurement == \"state\" and r.entity_id == \"${pm_entity}\" and r._field == \"value\") |> filter(fn: (r) => r._value != \"unknown\" and r._value != \"unavailable\") |> toFloat() |> aggregateWindow(every: 1m, fn: last, createEmpty: false) |> map(fn: (r) => ({r with _value: if r._value < 13.0 then 0.5 else if r._value < 36.0 then 1.5 else if r._value < 56.0 then 2.5 else 3.5})) |> group(columns: [\"_value\"]) |> count()"}]},
-    {"id":5,"type":"timeseries","title":"Fan motor RPM","gridPos":{"x":12,"y":16,"w":12,"h":8},"datasource":{"type":"influxdb","uid":"cleantaminator-influx"},"targets":[{"refId":"A","query":"from(bucket: \"${INFLUXDB_BUCKET}\") |> range(start: v.timeRangeStart) |> filter(fn: (r) => r._measurement == \"state\" and r.entity_id == \"${rpm_entity}\" and r._field == \"value\") |> filter(fn: (r) => r._value != \"unknown\" and r._value != \"unavailable\") |> toFloat()"}]},
-    {"id":6,"type":"timeseries","title":"Filter life remaining (%)","gridPos":{"x":0,"y":24,"w":12,"h":8},"datasource":{"type":"influxdb","uid":"cleantaminator-influx"},"targets":[{"refId":"A","query":"from(bucket: \"${INFLUXDB_BUCKET}\") |> range(start: -30d) |> filter(fn: (r) => r._measurement == \"state\" and r.entity_id == \"${life_entity}\" and r._field == \"value\") |> filter(fn: (r) => r._value != \"unknown\" and r._value != \"unavailable\") |> toFloat()"}]},
-    {"id":7,"type":"timeseries","title":"Filter used time (hours)","gridPos":{"x":12,"y":24,"w":12,"h":8},"datasource":{"type":"influxdb","uid":"cleantaminator-influx"},"targets":[{"refId":"A","query":"from(bucket: \"${INFLUXDB_BUCKET}\") |> range(start: -30d) |> filter(fn: (r) => r._measurement == \"state\" and r.entity_id == \"${hours_entity}\" and r._field == \"value\") |> filter(fn: (r) => r._value != \"unknown\" and r._value != \"unavailable\") |> toFloat()"}]}
-  ]}
+    {
+      "id": 1,
+      "type": "gauge",
+      "title": "Live PM2.5 \u00b7 \u00b5g/m\u00b3",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 8
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "cleantaminator-influx"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"${bucket}\") |> range(start: -10m) |> filter(fn: (r) => r._measurement == \"sensor.my_room_cleantaminator_pm2_5\" and r._field == \"value\") |> last(column: \"_value\")"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: \u03bcg/m\u00b3",
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 12
+              },
+              {
+                "color": "red",
+                "value": 35
+              }
+            ]
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "showThresholdLabels": true,
+        "showThresholdMarkers": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "description": "Latest Home Assistant PM2.5 state received by InfluxDB. Bands are visual guide values (green \u226412, yellow \u226435, red >35 \u00b5g/m\u00b3), not a health standard."
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Filter life",
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 3,
+        "h": 4
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "cleantaminator-influx"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"${bucket}\") |> range(start: -10m) |> filter(fn: (r) => r._measurement == \"sensor.my_room_cleantaminator_filter_life\" and r._field == \"value\") |> last(column: \"_value\")"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Estimated filter days left",
+      "gridPos": {
+        "x": 9,
+        "y": 0,
+        "w": 3,
+        "h": 4
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "cleantaminator-influx"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"${bucket}\") |> range(start: -10m) |> filter(fn: (r) => r._measurement == \"sensor.my_room_cleantaminator_filter_time_left\" and r._field == \"value\") |> last(column: \"_value\")"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "d"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Motor speed \u00b7 RPM",
+      "gridPos": {
+        "x": 6,
+        "y": 4,
+        "w": 3,
+        "h": 4
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "cleantaminator-influx"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"${bucket}\") |> range(start: -10m) |> filter(fn: (r) => r._measurement == \"sensor.my_room_cleantaminator_motor_speed\" and r._field == \"value\") |> last(column: \"_value\")"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "rpm"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Mode / favorite level",
+      "gridPos": {
+        "x": 9,
+        "y": 4,
+        "w": 3,
+        "h": 4
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "cleantaminator-influx"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"${bucket}\") |> range(start: -10m) |> filter(fn: (r) => r._measurement == \"select.my_room_cleantaminator_mode\" and r._field == \"state\") |> last(column: \"_value\")"
+        },
+        {
+          "refId": "B",
+          "query": "from(bucket: \"${bucket}\") |> range(start: -10m) |> filter(fn: (r) => r._measurement == \"number.my_room_cleantaminator_favorite_level\" and r._field == \"value\") |> last(column: \"_value\")"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value_and_name"
+      }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Fault status",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "cleantaminator-influx"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"${bucket}\") |> range(start: -10m) |> filter(fn: (r) => r._measurement == \"sensor.my_room_cleantaminator_fault\" and r._field == \"state\") |> last(column: \"_value\")"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "Device availability (fan state)",
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "cleantaminator-influx"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"${bucket}\") |> range(start: -10m) |> filter(fn: (r) => r._measurement == \"fan.my_room_cleantaminator\" and r._field == \"state\") |> last(column: \"_value\")"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "PM2.5 \u00b7 1 hour",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "cleantaminator-influx"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"${bucket}\") |> range(start: -1h) |> filter(fn: (r) => r._measurement == \"sensor.my_room_cleantaminator_pm2_5\" and r._field == \"value\")"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: \u03bcg/m\u00b3",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 15,
+            "showPoints": "never"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 12
+              },
+              {
+                "color": "red",
+                "value": 35
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "PM2.5 \u00b7 6 hours",
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "cleantaminator-influx"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"${bucket}\") |> range(start: -6h) |> filter(fn: (r) => r._measurement == \"sensor.my_room_cleantaminator_pm2_5\" and r._field == \"value\")"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: \u03bcg/m\u00b3",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 15,
+            "showPoints": "never"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 12
+              },
+              {
+                "color": "red",
+                "value": 35
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "PM2.5 \u00b7 24 hours",
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "cleantaminator-influx"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"${bucket}\") |> range(start: -24h) |> filter(fn: (r) => r._measurement == \"sensor.my_room_cleantaminator_pm2_5\" and r._field == \"value\")"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: \u03bcg/m\u00b3",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 15,
+            "showPoints": "never"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 12
+              },
+              {
+                "color": "red",
+                "value": 35
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "PM2.5 \u00b7 7 days",
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "cleantaminator-influx"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"${bucket}\") |> range(start: -7d) |> filter(fn: (r) => r._measurement == \"sensor.my_room_cleantaminator_pm2_5\" and r._field == \"value\")"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: \u03bcg/m\u00b3",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 15,
+            "showPoints": "never"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 12
+              },
+              {
+                "color": "red",
+                "value": 35
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "PM2.5 \u00b7 30 days",
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "cleantaminator-influx"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"${bucket}\") |> range(start: -30d) |> filter(fn: (r) => r._measurement == \"sensor.my_room_cleantaminator_pm2_5\" and r._field == \"value\")"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: \u03bcg/m\u00b3",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 15,
+            "showPoints": "never"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 12
+              },
+              {
+                "color": "red",
+                "value": 35
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 13,
+      "type": "timeseries",
+      "title": "PM2.5 minimum / maximum / average \u00b7 dashboard time range",
+      "gridPos": {
+        "x": 12,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "cleantaminator-influx"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"${bucket}\") |> range(start: v.timeRangeStart) |> filter(fn: (r) => r._measurement == \"sensor.my_room_cleantaminator_pm2_5\" and r._field == \"value\") |> min(column: \"_value\")"
+        },
+        {
+          "refId": "B",
+          "query": "from(bucket: \"${bucket}\") |> range(start: v.timeRangeStart) |> filter(fn: (r) => r._measurement == \"sensor.my_room_cleantaminator_pm2_5\" and r._field == \"value\") |> max(column: \"_value\")"
+        },
+        {
+          "refId": "C",
+          "query": "from(bucket: \"${bucket}\") |> range(start: v.timeRangeStart) |> filter(fn: (r) => r._measurement == \"sensor.my_room_cleantaminator_pm2_5\" and r._field == \"value\") |> mean(column: \"_value\")"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        }
+      }
+    },
+    {
+      "id": 14,
+      "type": "timeseries",
+      "title": "Fan motor RPM",
+      "gridPos": {
+        "x": 0,
+        "y": 32,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "cleantaminator-influx"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"${bucket}\") |> range(start: v.timeRangeStart) |> filter(fn: (r) => r._measurement == \"sensor.my_room_cleantaminator_motor_speed\" and r._field == \"value\")"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "rpm"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 15,
+      "type": "timeseries",
+      "title": "Filter life remaining (%)",
+      "gridPos": {
+        "x": 12,
+        "y": 32,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "cleantaminator-influx"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"${bucket}\") |> range(start: v.timeRangeStart) |> filter(fn: (r) => r._measurement == \"sensor.my_room_cleantaminator_filter_life\" and r._field == \"value\")"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 16,
+      "type": "timeseries",
+      "title": "Filter used time (hours)",
+      "gridPos": {
+        "x": 0,
+        "y": 39,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "cleantaminator-influx"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"${bucket}\") |> range(start: v.timeRangeStart) |> filter(fn: (r) => r._measurement == \"sensor.my_room_cleantaminator_filter_used_time\" and r._field == \"value\")"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "h"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 17,
+      "type": "timeseries",
+      "title": "Estimated filter days remaining",
+      "gridPos": {
+        "x": 12,
+        "y": 39,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "cleantaminator-influx"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"${bucket}\") |> range(start: v.timeRangeStart) |> filter(fn: (r) => r._measurement == \"sensor.my_room_cleantaminator_filter_time_left\" and r._field == \"value\")"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "d"
+        },
+        "overrides": []
+      }
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "type": "textbox",
+        "name": "bucket",
+        "label": "InfluxDB bucket",
+        "query": "purifier",
+        "current": {
+          "text": "purifier",
+          "value": "purifier"
+        },
+        "hide": 0
+      }
+    ]
+  }
 }

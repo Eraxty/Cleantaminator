@@ -6,3 +6,7 @@ homeassistant/home-assistant_v2.db*
 homeassistant/*.log
 __pycache__/
 .venv/
+homeassistant/.HA_VERSION
+homeassistant/.cache/
+homeassistant/.ha_run.lock
+homeassistant/home-assistant.log*

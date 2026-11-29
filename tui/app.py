@@ -9,15 +9,15 @@ from textual.widgets import Footer, Header, Sparkline, Static
 HA_URL = os.getenv("HA_URL", "http://127.0.0.1:8123").rstrip("/")
 HA_TOKEN = os.getenv("HA_TOKEN", "")
 ENTITIES = {
- "pm": ("sensor.xiaomi_smart_air_purifier_4_compact_pm2_5", "sensor.xiaomi_smart_air_purifier_4_compact_pm25"),
- "rpm": ("sensor.xiaomi_smart_air_purifier_4_compact_motor_speed",),
- "filter": ("sensor.xiaomi_smart_air_purifier_4_compact_filter_life",),
- "hours": ("sensor.xiaomi_smart_air_purifier_4_compact_filter_used_time",),
- "days": ("sensor.xiaomi_smart_air_purifier_4_compact_filter_time_left",),
- "fault": ("sensor.xiaomi_smart_air_purifier_4_compact_fault",),
- "fan": ("fan.xiaomi_smart_air_purifier_4_compact",),
- "mode": ("select.xiaomi_smart_air_purifier_4_compact_mode",),
- "level": ("number.xiaomi_smart_air_purifier_4_compact_favorite_level",),
+ "pm": ("sensor.my_room_cleantaminator_pm2_5",),
+ "rpm": ("sensor.my_room_cleantaminator_motor_speed",),
+ "filter": ("sensor.my_room_cleantaminator_filter_life",),
+ "hours": ("sensor.my_room_cleantaminator_filter_used_time",),
+ "days": ("sensor.my_room_cleantaminator_filter_time_left",),
+ "fault": ("sensor.my_room_cleantaminator_fault",),
+ "fan": ("fan.my_room_cleantaminator",),
+ "mode": ("select.my_room_cleantaminator_mode",),
+ "level": ("number.my_room_cleantaminator_favorite_level",),
 }
 
 class CleanTaminator(App):
