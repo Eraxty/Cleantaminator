@@ -15,10 +15,10 @@ adding the device in Home Assistant.
 
 ## Setup
 
-1. Copy `.env.example` to `.env`, set unique long passwords and an InfluxDB
-   token, then copy `homeassistant/secrets.yaml.example` to
-   `homeassistant/secrets.yaml` and use the same InfluxDB values. These files
-   are ignored by Git.
+1. Run `./init-local.sh` once. It generates random InfluxDB and Grafana
+   credentials, creates both `.env` and the matching
+   `homeassistant/secrets.yaml`, and sets both to mode 600. It refuses to
+   overwrite either file. These files are ignored by Git.
 2. Start only this project with `docker compose up -d` from this directory.
    Home Assistant is at `http://localhost:8123`; InfluxDB and Grafana bind only
    to localhost (`:8086` and `:3000`).
