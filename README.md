@@ -49,10 +49,10 @@ unrelated Home Assistant data.
 ## Grafana dashboard
 
 The `CleanTaminator` dashboard is file-provisioned from
-`grafana/dashboards/purifier.json`. It contains latest PM2.5, five fixed
-history windows (1h, 6h, 24h, 7d, 30d), selected-range minimum/maximum/average,
-filter metrics, RPM, mode/favorite level, fault and fan state. Dashboard refresh
-is one minute. Historical panels will fill only as real samples accumulate;
+`grafana/dashboards/purifier.json`. Its 20 panels include latest PM2.5, five
+fixed history windows (1h, 6h, 24h, 7d, 30d), selected-range minimum/maximum/average,
+daily averages, filter metrics, RPM, mode/favorite level, fault and fan state.
+Dashboard refresh is one minute. Historical panels will fill only as real samples accumulate;
 there is no backfill or generated data. The PM2.5 gauge colors are visual bands
 (green ≤12, yellow ≤35, red >35 µg/m³), not a health standard.
 
