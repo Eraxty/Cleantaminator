@@ -1,0 +1,20 @@
+default_config:
+
+influxdb:
+  api_version: 2
+  host: influxdb
+  port: 8086
+  ssl: false
+  token: !secret influxdb_token
+  organization: !secret influxdb_org
+  bucket: !secret influxdb_bucket
+  include:
+    entity_globs:
+      # Entity IDs are created by the integration. Match its documented domain
+      # and device-name slug; confirm IDs in Developer Tools after setup.
+      - "sensor.xiaomi_smart_air_purifier_4_compact_*"
+      - "fan.xiaomi_smart_air_purifier_4_compact*"
+      - "select.xiaomi_smart_air_purifier_4_compact_*"
+      - "switch.xiaomi_smart_air_purifier_4_compact_*"
+      - "number.xiaomi_smart_air_purifier_4_compact_*"
+      - "button.xiaomi_smart_air_purifier_4_compact_*"

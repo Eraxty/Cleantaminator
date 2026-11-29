@@ -1,0 +1,8 @@
+.env
+secrets/
+homeassistant/secrets.yaml
+homeassistant/.storage/
+homeassistant/home-assistant_v2.db*
+homeassistant/*.log
+__pycache__/
+.venv/
