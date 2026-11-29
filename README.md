@@ -17,6 +17,10 @@ Home Assistant configuration and its SQLite recorder database remain in
 InfluxDB integration runs alongside Home Assistant's recorder and does not
 replace it.
 
+Run `./home.sh` to start the stack and open the CleanTaminator Grafana
+dashboard. Use `./home.sh --no-browser` to start it without opening a browser.
+To stop containers while retaining their data volumes, run `docker compose down`.
+
 ## Purifier entity allowlist
 
 InfluxDB exports only these observed purifier entities:
