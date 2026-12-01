@@ -8,7 +8,7 @@
   ],
   "timezone": "browser",
   "schemaVersion": 39,
-  "version": 2,
+  "version": 4,
   "refresh": "1m",
   "time": {
     "from": "now-24h",
@@ -369,7 +369,7 @@
       "title": "PM2.5 \u00b7 1 hour",
       "gridPos": {
         "x": 0,
-        "y": 8,
+        "y": 21,
         "w": 8,
         "h": 7
       },
@@ -435,7 +435,7 @@
       "title": "PM2.5 \u00b7 6 hours",
       "gridPos": {
         "x": 8,
-        "y": 8,
+        "y": 21,
         "w": 8,
         "h": 7
       },
@@ -501,7 +501,7 @@
       "title": "PM2.5 \u00b7 24 hours",
       "gridPos": {
         "x": 16,
-        "y": 8,
+        "y": 21,
         "w": 8,
         "h": 7
       },
@@ -567,7 +567,7 @@
       "title": "PM2.5 \u00b7 7 days",
       "gridPos": {
         "x": 0,
-        "y": 15,
+        "y": 28,
         "w": 12,
         "h": 7
       },
@@ -633,7 +633,7 @@
       "title": "PM2.5 \u00b7 30 days",
       "gridPos": {
         "x": 12,
-        "y": 15,
+        "y": 28,
         "w": 12,
         "h": 7
       },
@@ -699,7 +699,7 @@
       "title": "PM2.5 minimum \u00b7 selected range",
       "gridPos": {
         "x": 0,
-        "y": 22,
+        "y": 35,
         "w": 8,
         "h": 4
       },
@@ -739,7 +739,7 @@
       "title": "PM2.5 maximum \u00b7 selected range",
       "gridPos": {
         "x": 8,
-        "y": 22,
+        "y": 35,
         "w": 8,
         "h": 4
       },
@@ -779,7 +779,7 @@
       "title": "PM2.5 average \u00b7 selected range",
       "gridPos": {
         "x": 16,
-        "y": 22,
+        "y": 35,
         "w": 8,
         "h": 4
       },
@@ -819,7 +819,7 @@
       "title": "Daily PM2.5 average \u00b7 30 days",
       "gridPos": {
         "x": 0,
-        "y": 26,
+        "y": 39,
         "w": 12,
         "h": 7
       },
@@ -858,7 +858,7 @@
       "title": "Fan motor speed \u00b7 RPM",
       "gridPos": {
         "x": 12,
-        "y": 26,
+        "y": 39,
         "w": 12,
         "h": 7
       },
@@ -898,7 +898,7 @@
       "title": "Filter life remaining \u00b7 %",
       "gridPos": {
         "x": 0,
-        "y": 33,
+        "y": 46,
         "w": 12,
         "h": 7
       },
@@ -937,7 +937,7 @@
       "title": "Filter used time \u00b7 hours",
       "gridPos": {
         "x": 12,
-        "y": 33,
+        "y": 46,
         "w": 12,
         "h": 7
       },
@@ -969,6 +969,23 @@
         },
         "overrides": []
       }
+    },
+    {
+      "id": 21,
+      "type": "text",
+      "title": "Purifier controls \u00b7 changes apply only when you press a button",
+      "description": "Embedded local controls. The bridge only permits the documented purifier fan, mode, favorite level, screen brightness, child lock and beep services.",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 24,
+        "h": 13
+      },
+      "options": {
+        "mode": "html",
+        "content": "<iframe src=\"http://localhost:8090/\" title=\"CleanTaminator purifier controls\" style=\"display:block;width:100%;height:360px;border:0;border-radius:10px\" loading=\"lazy\"></iframe>"
+      },
+      "transparent": true
     }
   ]
 }

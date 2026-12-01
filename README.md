@@ -75,3 +75,21 @@ docker compose restart homeassistant
 The Textual TUI is in `tui/app.py`; its entity aliases now use the IDs above.
 It needs a local Home Assistant long-lived token in `HA_TOKEN` to call the HA
 API. Never put that token in logs or Git.
+
+## Grafana controls
+
+The dashboard embeds the local control panel at `http://localhost:8090`. The
+bridge is restricted to an allowlist of purifier power, mode, fan level,
+brightness, child lock, and button beep actions. It never logs the Home
+Assistant token; the token stays in the mode-600 `.env` and the browser only
+receives purifier state. No action runs until you press its button.
+
+To enable controls, create a long-lived access token in your own Home Assistant
+profile, then run `./setup-controls.sh` in a terminal and enter it at the hidden
+prompt. Restart with `./home.sh`; the panel then loads current state and lets
+you change the supported settings without leaving Grafana. Revoke the token in
+Home Assistant if you no longer want Grafana controls.
+
+Grafana HTML sanitization is disabled so its text panel can host the local
+control iframe. Keep Grafana bound to localhost as configured and only import
+trusted dashboards into this instance.

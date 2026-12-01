@@ -12,6 +12,18 @@ services:
     ports:
       - "127.0.0.1:8123:8123"
 
+  controls:
+    build: ./controls
+    container_name: cleantaminator-controls
+    restart: unless-stopped
+    environment:
+      HA_URL: http://homeassistant:8123
+      HA_TOKEN: ${HA_TOKEN:-}
+    ports:
+      - "127.0.0.1:8090:8090"
+    depends_on:
+      - homeassistant
+
   influxdb:
     image: influxdb:2
     container_name: cleantaminator-influxdb
@@ -36,6 +48,7 @@ services:
     environment:
       GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD in .env}
+      GF_PANELS_DISABLE_SANITIZE_HTML: "true"
       INFLUXDB_ORG: ${INFLUXDB_ORG:-cleantaminator}
       INFLUXDB_BUCKET: ${INFLUXDB_BUCKET:-purifier}
       INFLUXDB_TOKEN: ${INFLUXDB_TOKEN:?Set INFLUXDB_TOKEN in .env}
