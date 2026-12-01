@@ -93,3 +93,15 @@ Home Assistant if you no longer want Grafana controls.
 Grafana HTML sanitization is disabled so its text panel can host the local
 control iframe. Keep Grafana bound to localhost as configured and only import
 trusted dashboards into this instance.
+
+### Variable PM target mode
+
+The dashboard controls include an adjustable target (default 15 µg/m³),
+deadband (default 3 µg/m³), and low/high Favorite fan levels (defaults 2 and
+8). The mode is **paused by default** and its on/off choice and helper values
+are restored after Home Assistant restarts. When enabled, if PM2.5 stays above the
+upper edge for 2 minutes the purifier moves to the high level; if it stays
+below the lower edge for 5 minutes it moves to the low level. Between those
+edges it holds its current speed. It only adjusts an already-on purifier and
+never powers it on. The target is approximate; the sensor and discrete fan
+levels cannot hold an exact concentration.

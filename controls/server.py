@@ -26,6 +26,11 @@ ENTITIES = {
     "brightness": "select.my_room_cleantaminator_screen_brightness",
     "beep": "switch.my_room_cleantaminator_button_beep",
     "lock": "switch.my_room_cleantaminator_child_lock",
+    "pm_mode": "input_boolean.cleantaminator_pm_target_mode",
+    "pm_target": "input_number.cleantaminator_pm_target",
+    "deadband": "input_number.cleantaminator_pm_deadband",
+    "low_level": "input_number.cleantaminator_low_fan_level",
+    "high_level": "input_number.cleantaminator_high_fan_level",
 }
 
 PAGE = r'''<!doctype html>
@@ -47,13 +52,18 @@ form{margin:0}.control{display:flex;gap:8px;align-items:center}select,input[type
  <section class="card"><form data-action="brightness"><label class="label" for="brightness">Screen brightness</label><div class="control"><select id="brightness" name="value"><option>off</option><option>dim</option><option>bright</option></select><button>Apply</button></div></form></section>
  <section class="card"><span class="label">Child lock</span><div class="power"><button class="secondary" data-action="lock" data-value="on">Lock</button><button class="secondary" data-action="lock" data-value="off">Unlock</button></div></section>
  <section class="card"><span class="label">Button beep</span><div class="power"><button class="secondary" data-action="beep" data-value="on">On</button><button class="secondary" data-action="beep" data-value="off">Off</button></div></section>
-</main><div class="notice" id="notice" role="status" aria-live="polite"></div><div class="foot">Commands run only when you press a control. Fan level uses Favorite mode; no automatic device changes.</div>
+ <section class="card"><span class="label">Variable PM target mode</span><div class="power"><button data-action="pm_mode" data-value="on">Enable</button><button class="secondary" data-action="pm_mode" data-value="off">Pause</button></div><div class="hint" id="pm-mode-state">Paused by default</div></section>
+ <section class="card"><form data-action="pm_target"><label class="label" for="pm-target">Target PM2.5 · µg/m³</label><div class="control"><input id="pm-target" name="value" type="number" min="5" max="100" step="1" value="15"><button>Save</button></div></form></section>
+ <section class="card"><form data-action="deadband"><label class="label" for="deadband">Deadband · µg/m³</label><div class="control"><input id="deadband" name="value" type="number" min="1" max="20" step="1" value="3"><button>Save</button></div><div class="hint">Target 15, deadband 3 acts above 18 / below 12.</div></form></section>
+ <section class="card"><form data-action="low_level"><label class="label" for="low-level">Low fan level · 1–14</label><div class="control"><input id="low-level" name="value" type="number" min="1" max="14" step="1" value="2"><button>Save</button></div></form></section>
+ <section class="card"><form data-action="high_level"><label class="label" for="high-level">High fan level · 1–14</label><div class="control"><input id="high-level" name="value" type="number" min="1" max="14" step="1" value="8"><button>Save</button></div></form></section>
+</main><div class="notice" id="notice" role="status" aria-live="polite"></div><div class="foot">PM target mode is paused by default. When enabled, it adjusts speed only while the purifier is already on; it holds speed inside the deadband.</div>
 <script>
 const $=s=>document.querySelector(s), cookie=(document.cookie.match(/(?:^|; )ct_csrf=([^;]+)/)||[])[1]||'';
 async function call(action,value){const n=$('#notice');n.className='notice';n.textContent='Sending…';try{const r=await fetch('/api/control',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':decodeURIComponent(cookie)},body:JSON.stringify({action,value})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Command failed');n.textContent='Applied · '+d.message;setTimeout(load,1200)}catch(e){n.className='notice error';n.textContent=e.message}}
 document.querySelectorAll('[data-action]').forEach(el=>{if(el.tagName==='BUTTON')el.addEventListener('click',()=>call(el.dataset.action,el.dataset.value))});
 document.querySelectorAll('form').forEach(f=>f.addEventListener('submit',e=>{e.preventDefault();call(f.dataset.action,new FormData(f).get('value'))}));
-async function load(){try{const r=await fetch('/api/state',{cache:'no-store'}),d=await r.json();if(!r.ok)throw new Error(d.error||'Unavailable');$('#connection').textContent='Connected · '+(d.values.fan||'unknown');$('#connection').classList.toggle('offline',d.values.fan==='unavailable');$('#pm').innerHTML=(d.values.pm25??'—')+' <small>µg/m³</small>';if(d.values.mode)$('#mode').value=d.values.mode;if(d.values.brightness)$('#brightness').value=d.values.brightness;if(d.values.level)$('#speed').value=d.values.level}catch(e){$('#connection').textContent=e.message;$('#connection').classList.add('offline')}}
+async function load(){try{const r=await fetch('/api/state',{cache:'no-store'}),d=await r.json();if(!r.ok)throw new Error(d.error||'Unavailable');$('#connection').textContent='Connected · '+(d.values.fan||'unknown');$('#connection').classList.toggle('offline',d.values.fan==='unavailable');$('#pm').innerHTML=(d.values.pm25??'—')+' <small>µg/m³</small>';if(d.values.mode)$('#mode').value=d.values.mode;if(d.values.brightness)$('#brightness').value=d.values.brightness;if(d.values.level)$('#speed').value=d.values.level;$('#pm-mode-state').textContent=d.values.pm_mode==='on'?'Active · adjusts while purifier is on':'Paused · no automatic changes';$('#pm-mode-state').style.color=d.values.pm_mode==='on'?'var(--mint)':'var(--muted)';for(const [input,key] of [['pm-target','pm_target'],['deadband','deadband'],['low-level','low_level'],['high-level','high_level']])if(d.values[key]!==undefined&&d.values[key]!==null)document.getElementById(input).value=d.values[key]}catch(e){$('#connection').textContent=e.message;$('#connection').classList.add('offline')}}
 load();setInterval(load,10000);
 </script></body></html>'''
 
@@ -144,6 +154,15 @@ class Handler(BaseHTTPRequestHandler):
                 domain, service, data = "select", "select_option", {"entity_id": ENTITIES["brightness"], "option": value}
             elif action in ("lock", "beep") and value in ("on", "off"):
                 domain, service, data = "switch", "turn_on" if value == "on" else "turn_off", {"entity_id": ENTITIES[action]}
+            elif action == "pm_mode" and value in ("on", "off"):
+                domain, service, data = "input_boolean", "turn_on" if value == "on" else "turn_off", {"entity_id": ENTITIES["pm_mode"]}
+            elif action in ("pm_target", "deadband", "low_level", "high_level"):
+                number = float(value)
+                bounds = {"pm_target": (5, 100), "deadband": (1, 20), "low_level": (1, 14), "high_level": (1, 14)}
+                low, high = bounds[action]
+                if not number.is_integer() or not low <= number <= high:
+                    raise ValueError(f"Value must be a whole number from {low} to {high}.")
+                domain, service, data = "input_number", "set_value", {"entity_id": ENTITIES[action], "value": int(number)}
             else:
                 self.send_json(400, {"error": "Unsupported control or value."}); return
             ha_request(f"/api/services/{domain}/{service}", "POST", data)

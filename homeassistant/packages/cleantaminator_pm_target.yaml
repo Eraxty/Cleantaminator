@@ -1,0 +1,157 @@
+input_number:
+  cleantaminator_pm_target:
+    name: CleanTaminator PM target
+    min: 5
+    max: 100
+    step: 1
+    unit_of_measurement: "µg/m³"
+    mode: slider
+    icon: mdi:target
+  cleantaminator_pm_deadband:
+    name: CleanTaminator PM deadband
+    min: 1
+    max: 20
+    step: 1
+    unit_of_measurement: "µg/m³"
+    mode: slider
+    icon: mdi:chart-bell-curve
+  cleantaminator_low_fan_level:
+    name: CleanTaminator low fan level
+    min: 1
+    max: 14
+    step: 1
+    mode: slider
+    icon: mdi:fan-speed-1
+  cleantaminator_high_fan_level:
+    name: CleanTaminator high fan level
+    min: 1
+    max: 14
+    step: 1
+    mode: slider
+    icon: mdi:fan-speed-3
+
+input_boolean:
+  cleantaminator_pm_target_mode:
+    name: CleanTaminator PM target mode
+    icon: mdi:air-filter
+  cleantaminator_pm_settings_initialized:
+    name: CleanTaminator PM settings initialized
+    icon: mdi:check-circle
+
+automation:
+  - id: cleantaminator_initialize_pm_controls
+    alias: CleanTaminator · initialize PM controls
+    description: Set first-run defaults once; helper values restore after future restarts.
+    trigger:
+      - platform: homeassistant
+        event: start
+    condition:
+      - condition: state
+        entity_id: input_boolean.cleantaminator_pm_settings_initialized
+        state: "off"
+    action:
+      - service: input_number.set_value
+        target:
+          entity_id: input_number.cleantaminator_pm_target
+        data:
+          value: 15
+      - service: input_number.set_value
+        target:
+          entity_id: input_number.cleantaminator_pm_deadband
+        data:
+          value: 3
+      - service: input_number.set_value
+        target:
+          entity_id: input_number.cleantaminator_low_fan_level
+        data:
+          value: 2
+      - service: input_number.set_value
+        target:
+          entity_id: input_number.cleantaminator_high_fan_level
+        data:
+          value: 8
+      - service: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.cleantaminator_pm_settings_initialized
+
+  - id: cleantaminator_pm_target_mode
+    alias: CleanTaminator · PM target mode
+    description: >-
+      Use a configurable PM2.5 target and deadband to select low or high
+      Favorite fan level. Never turns on a purifier that is off.
+    mode: restart
+    trigger:
+      - platform: template
+        id: above_target
+        value_template: >-
+          {% set pm = states('sensor.my_room_cleantaminator_pm2_5') %}
+          {{ is_state('input_boolean.cleantaminator_pm_target_mode', 'on')
+             and is_state('fan.my_room_cleantaminator', 'on')
+             and is_number(pm)
+             and (pm | float) >
+                 (states('input_number.cleantaminator_pm_target') | float(15)
+                  + states('input_number.cleantaminator_pm_deadband') | float(3)) }}
+        for: "00:02:00"
+      - platform: template
+        id: below_target
+        value_template: >-
+          {% set pm = states('sensor.my_room_cleantaminator_pm2_5') %}
+          {{ is_state('input_boolean.cleantaminator_pm_target_mode', 'on')
+             and is_state('fan.my_room_cleantaminator', 'on')
+             and is_number(pm)
+             and (pm | float) <
+                 (states('input_number.cleantaminator_pm_target') | float(15)
+                  - states('input_number.cleantaminator_pm_deadband') | float(3)) }}
+        for: "00:05:00"
+      - platform: homeassistant
+        event: start
+        id: startup
+      - platform: state
+        entity_id:
+          - input_boolean.cleantaminator_pm_target_mode
+          - input_number.cleantaminator_pm_target
+          - input_number.cleantaminator_pm_deadband
+          - input_number.cleantaminator_low_fan_level
+          - input_number.cleantaminator_high_fan_level
+        id: setting_changed
+    condition:
+      - condition: state
+        entity_id: input_boolean.cleantaminator_pm_target_mode
+        state: "on"
+      - condition: state
+        entity_id: fan.my_room_cleantaminator
+        state: "on"
+    action:
+      - choose:
+          - conditions:
+              - condition: template
+                value_template: >-
+                  {% set pm = states('sensor.my_room_cleantaminator_pm2_5') %}
+                  {{ is_number(pm)
+                     and (pm | float) >
+                         (states('input_number.cleantaminator_pm_target') | float(15)
+                          + states('input_number.cleantaminator_pm_deadband') | float(3)) }}
+            sequence:
+              - service: fan.set_percentage
+                target:
+                  entity_id: fan.my_room_cleantaminator
+                data:
+                  percentage: >-
+                    {% set level = states('input_number.cleantaminator_high_fan_level') | int(8) %}
+                    {{ [1, (((level - 1) * 100 / 13) | round(0) | int)] | max }}
+          - conditions:
+              - condition: template
+                value_template: >-
+                  {% set pm = states('sensor.my_room_cleantaminator_pm2_5') %}
+                  {{ is_number(pm)
+                     and (pm | float) <
+                         (states('input_number.cleantaminator_pm_target') | float(15)
+                          - states('input_number.cleantaminator_pm_deadband') | float(3)) }}
+            sequence:
+              - service: fan.set_percentage
+                target:
+                  entity_id: fan.my_room_cleantaminator
+                data:
+                  percentage: >-
+                    {% set level = states('input_number.cleantaminator_low_fan_level') | int(2) %}
+                    {{ [1, (((level - 1) * 100 / 13) | round(0) | int)] | max }}

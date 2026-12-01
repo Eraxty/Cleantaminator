@@ -23,7 +23,7 @@ if [[ ! -f .env ]]; then
 fi
 
 printf 'Starting CleanTaminator…\n'
-docker compose up -d
+docker compose up -d --build
 printf '\nHome Assistant: http://localhost:8123\nGrafana:         http://localhost:3000/d/cleantaminator-purifier/cleantaminator\nInfluxDB:        http://localhost:8086\n\n'
 docker compose ps
 
