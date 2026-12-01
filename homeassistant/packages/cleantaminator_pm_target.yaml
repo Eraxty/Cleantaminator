@@ -38,6 +38,33 @@ input_boolean:
     name: CleanTaminator PM settings initialized
     icon: mdi:check-circle
 
+template:
+  - binary_sensor:
+      - name: CleanTaminator PM above target
+        unique_id: cleantaminator_pm_above_target
+        icon: mdi:arrow-up-bold
+        state: >-
+          {% set pm = states('sensor.my_room_cleantaminator_pm2_5') %}
+          {{ is_state('input_boolean.cleantaminator_pm_target_mode', 'on')
+             and is_state('fan.my_room_cleantaminator', 'on')
+             and is_number(pm)
+             and (pm | float) >
+                 (states('input_number.cleantaminator_pm_target') | float(15)
+                  + states('input_number.cleantaminator_pm_deadband') | float(3)) }}
+        delay_on: "00:02:00"
+      - name: CleanTaminator PM below target
+        unique_id: cleantaminator_pm_below_target
+        icon: mdi:arrow-down-bold
+        state: >-
+          {% set pm = states('sensor.my_room_cleantaminator_pm2_5') %}
+          {{ is_state('input_boolean.cleantaminator_pm_target_mode', 'on')
+             and is_state('fan.my_room_cleantaminator', 'on')
+             and is_number(pm)
+             and (pm | float) <
+                 (states('input_number.cleantaminator_pm_target') | float(15)
+                  - states('input_number.cleantaminator_pm_deadband') | float(3)) }}
+        delay_on: "00:05:00"
+
 automation:
   - id: cleantaminator_initialize_pm_controls
     alias: CleanTaminator · initialize PM controls
@@ -81,36 +108,16 @@ automation:
       Favorite fan level. Never turns on a purifier that is off.
     mode: restart
     trigger:
-      - platform: template
+      - platform: state
+        entity_id: binary_sensor.cleantaminator_pm_above_target
+        to: "on"
         id: above_target
-        value_template: >-
-          {% set pm = states('sensor.my_room_cleantaminator_pm2_5') %}
-          {{ is_state('input_boolean.cleantaminator_pm_target_mode', 'on')
-             and is_state('fan.my_room_cleantaminator', 'on')
-             and is_number(pm)
-             and (pm | float) >
-                 (states('input_number.cleantaminator_pm_target') | float(15)
-                  + states('input_number.cleantaminator_pm_deadband') | float(3)) }}
-        for: "00:02:00"
-      - platform: template
+      - platform: state
+        entity_id: binary_sensor.cleantaminator_pm_below_target
+        to: "on"
         id: below_target
-        value_template: >-
-          {% set pm = states('sensor.my_room_cleantaminator_pm2_5') %}
-          {{ is_state('input_boolean.cleantaminator_pm_target_mode', 'on')
-             and is_state('fan.my_room_cleantaminator', 'on')
-             and is_number(pm)
-             and (pm | float) <
-                 (states('input_number.cleantaminator_pm_target') | float(15)
-                  - states('input_number.cleantaminator_pm_deadband') | float(3)) }}
-        for: "00:05:00"
-      - platform: homeassistant
-        event: start
-        id: startup
       - platform: state
         entity_id:
-          - input_boolean.cleantaminator_pm_target_mode
-          - input_number.cleantaminator_pm_target
-          - input_number.cleantaminator_pm_deadband
           - input_number.cleantaminator_low_fan_level
           - input_number.cleantaminator_high_fan_level
         id: setting_changed
@@ -124,13 +131,9 @@ automation:
     action:
       - choose:
           - conditions:
-              - condition: template
-                value_template: >-
-                  {% set pm = states('sensor.my_room_cleantaminator_pm2_5') %}
-                  {{ is_number(pm)
-                     and (pm | float) >
-                         (states('input_number.cleantaminator_pm_target') | float(15)
-                          + states('input_number.cleantaminator_pm_deadband') | float(3)) }}
+              - condition: state
+                entity_id: binary_sensor.cleantaminator_pm_above_target
+                state: "on"
             sequence:
               - service: fan.set_percentage
                 target:
@@ -140,13 +143,9 @@ automation:
                     {% set level = states('input_number.cleantaminator_high_fan_level') | int(8) %}
                     {{ [1, (((level - 1) * 100 / 13) | round(0) | int)] | max }}
           - conditions:
-              - condition: template
-                value_template: >-
-                  {% set pm = states('sensor.my_room_cleantaminator_pm2_5') %}
-                  {{ is_number(pm)
-                     and (pm | float) <
-                         (states('input_number.cleantaminator_pm_target') | float(15)
-                          - states('input_number.cleantaminator_pm_deadband') | float(3)) }}
+              - condition: state
+                entity_id: binary_sensor.cleantaminator_pm_below_target
+                state: "on"
             sequence:
               - service: fan.set_percentage
                 target:
